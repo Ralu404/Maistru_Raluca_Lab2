@@ -3,40 +3,43 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
-namespace Maistru_Raluca_Lab2.Pages.BookPages;
-
-public class DetailsModel : PageModel
+namespace Maistru_Raluca_Lab2.Pages.BookPages
 {
-    private readonly Maistru_Raluca_Lab2Context _context;
-
-    public DetailsModel(Maistru_Raluca_Lab2Context context)
+    public class DetailsModel : PageModel
     {
-        _context = context;
-    }
+        private readonly Maistru_Raluca_Lab2Context _context;
 
-    public Book Book { get; set; } = default!;
-
-    public async Task<IActionResult> OnGetAsync(int? id)
-    {
-        if (id is null)
+        public DetailsModel(Maistru_Raluca_Lab2Context context)
         {
-            return NotFound();
+            _context = context;
         }
 
-        var book = await _context.Book
-            .Include(b => b.Publisher)
-            .Include(b => b.Author)
-            .FirstOrDefaultAsync(m => m.ID == id);
+        public Book Book { get; set; } = default!;
 
-        if (book is null)
+        public async Task<IActionResult> OnGetAsync(int? id)
         {
-            return NotFound();
-        }
-        else
-        {
-            Book = book;
-        }
+            if (id is null)
+            {
+                return NotFound();
+            }
 
-        return Page();
+            var book = await _context.Book
+                .Include(b => b.Author)
+                .Include(b => b.Publisher)
+                .Include(b => b.BookCategories)
+                    .ThenInclude(b => b.Category)
+                .FirstOrDefaultAsync(m => m.ID == id);
+
+            if (book is null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                Book = book;
+            }
+
+            return Page();
+        }
     }
 }
